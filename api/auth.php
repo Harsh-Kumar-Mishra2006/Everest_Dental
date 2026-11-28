@@ -3,63 +3,65 @@ require_once 'config.php';
 require_once 'helpers.php';
 
 $action = $_GET['action'] ?? '';
+$is_form_submission = !empty($_POST); // Check if data came from an HTML form
 
 if ($action === 'signup') {
-    $data = json_decode(file_get_contents("php://input"));
-    
-    if(empty($data->name) || empty($data->email) || empty($data->password) || empty($data->role)) {
-        echo json_encode(["status" => "error", "message" => "All fields are required."]);
+    // Read from $_POST instead of JSON
+    $name = $_POST['name'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $role = $_POST['role'] ?? 'patient';
+
+    if(empty($name) || empty($email) || empty($password)) {
+        header("Location: ../signup.php?error=All fields are required");
         exit;
     }
 
-    // Check if email exists
     $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $stmt->execute([$data->email]);
+    $stmt->execute([$email]);
     if ($stmt->rowCount() > 0) {
-        echo json_encode(["status" => "error", "message" => "Email already exists."]);
+        header("Location: ../signup.php?error=Email already exists");
         exit;
     }
 
-    // Hash password and insert
-    $hashed_password = password_hash($data->password, PASSWORD_DEFAULT);
+    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
     
-    if ($stmt->execute([$data->name, $data->email, $hashed_password, $data->role])) {
-        echo json_encode(["status" => "success", "message" => "Account created successfully. Please login."]);
+    if ($stmt->execute([$name, $email, $hashed_password, $role])) {
+        // Success! Redirect to login page
+        header("Location: ../login.php?success=Account created! Please login.");
+        exit;
     } else {
-        echo json_encode(["status" => "error", "message" => "Failed to create account."]);
+        header("Location: ../signup.php?error=Failed to create account");
+        exit;
     }
 
 } elseif ($action === 'login') {
-    $data = json_decode(file_get_contents("php://input"));
+    $email = $_POST['email'] ?? '';
+    $password = $_POST['password'] ?? '';
     
     $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->execute([$data->email]);
+    $stmt->execute([$email]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($user && password_verify($data->password, $user['password'])) {
-        // Set session variables
+    if ($user && password_verify($password, $user['password'])) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['name'] = $user['name'];
         $_SESSION['role'] = $user['role'];
 
-        echo json_encode([
-            "status" => "success", 
-            "message" => "Login successful",
-            "user" => ["name" => $user['name'], "role" => $user['role']]
-        ]);
+        // Redirect to profile page on success
+        header("Location: ../profile.php");
+        exit;
     } else {
-        echo json_encode(["status" => "error", "message" => "Invalid email or password."]);
+        header("Location: ../login.php?error=Invalid email or password");
+        exit;
     }
 
 } elseif ($action === 'logout') {
     session_destroy();
-    echo json_encode(["status" => "success", "message" => "Logged out."]);
-} elseif ($action === 'check_session') {
-    if (isLoggedIn()) {
-        echo json_encode(["status" => "success", "user" => ["name" => $_SESSION['name'], "role" => $_SESSION['role']]]);
-    } else {
-        echo json_encode(["status" => "error", "message" => "Not logged in."]);
-    }
+    header("Location: ../login.php");
+    exit;
+} else {
+    echo json_encode(["status" => "error", "message" => "Invalid action"]);
 }
 ?>
