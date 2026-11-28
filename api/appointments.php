@@ -18,9 +18,9 @@ if ($method === 'POST') {
         exit;
     }
 
-    $stmt = $pdo->prepare("INSERT INTO appointments (patient_id, doctor_id, date, time, service, message) VALUES (?, ?, ?, ?, ?, ?)");
-    
-    if ($stmt->execute([$_SESSION['user_id'], $doctor['id'], $data->date, $data->time, $data->service, $data->message])) {
+    // We add 'phone' to the insert
+$stmt = $pdo->prepare("INSERT INTO appointments (patient_id, doctor_id, date, time, service, message, phone) VALUES (?, ?, ?, ?, ?, ?, ?)");
+if ($stmt->execute([$_SESSION['user_id'], $doctor['id'], $data->date, $data->time, $data->service, $data->message, $data->phone])) {
         echo json_encode(["status" => "success", "message" => "Appointment booked successfully!"]);
     } else {
         echo json_encode(["status" => "error", "message" => "Failed to book appointment."]);
