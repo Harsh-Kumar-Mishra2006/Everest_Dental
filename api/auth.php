@@ -6,9 +6,9 @@ $action = $_GET['action'] ?? '';
 $is_form_submission = !empty($_POST); // Check if data came from an HTML form
 
 if ($action === 'signup') {
-    // Read from $_POST instead of JSON
     $name = $_POST['name'] ?? '';
     $email = $_POST['email'] ?? '';
+    $phone = $_POST['phone'] ?? ''; // Add this line
     $password = $_POST['password'] ?? '';
     $role = $_POST['role'] ?? 'patient';
 
@@ -25,18 +25,20 @@ if ($action === 'signup') {
     }
 
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
     
-    if ($stmt->execute([$name, $email, $hashed_password, $role])) {
-        // Success! Redirect to login page
+    // Update the INSERT query to include phone
+    $stmt = $pdo->prepare("INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, ?)");
+    
+    // Update execute array to include phone
+    if ($stmt->execute([$name, $email, $phone, $hashed_password, $role])) {
         header("Location: ../login.php?success=Account created! Please login.");
         exit;
     } else {
         header("Location: ../signup.php?error=Failed to create account");
         exit;
     }
-
-} elseif ($action === 'login') {
+}
+elseif ($action === 'login') {
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
     
