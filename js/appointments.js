@@ -70,7 +70,7 @@ if (form) {
 
     try {
       // Send data to the PHP backend
-      const response = await fetch('api/appointments.php', {
+      const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/appointments.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
