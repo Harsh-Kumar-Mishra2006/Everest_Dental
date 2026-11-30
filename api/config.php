@@ -1,8 +1,8 @@
 <?php
-$host = 'localhost';
-$dbname = 'daantseva_db';
-$username = 'root';
-$password = '';
+$host = 'sql201.infinityfree.com'; 
+$dbname = 'if0_43571609_daantseva_db'; 
+$username = 'if0_43571609'; 
+$password = 'JQ7unt1UD1BChG'; 
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
