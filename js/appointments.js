@@ -3,9 +3,28 @@
 const form = document.getElementById('appointmentForm');
 const statusEl = document.getElementById('formStatus');
 const dateInput = document.getElementById('date');
-const listEl = document.getElementById('appointmentList'); // Added in case you render list later
 
-// If the form doesn't exist on the page (e.g. guest is viewing), stop running this script
+// 1. Check URL for success/error messages after redirect from PHP
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (urlParams.has('success') && urlParams.get('success') === 'AppointmentBooked') {
+        if (statusEl) {
+            statusEl.textContent = '✅ Appointment booked successfully!';
+            statusEl.style.color = 'green';
+            // Scroll down to the form automatically
+            document.getElementById('appointment').scrollIntoView();
+        }
+    } else if (urlParams.has('error')) {
+        if (statusEl) {
+            statusEl.textContent = '❌ Error booking appointment. Please try again.';
+            statusEl.style.color = 'red';
+            document.getElementById('appointment').scrollIntoView();
+        }
+    }
+});
+
+// 2. Setup Form Logic (Only if the form exists on the page)
 if (form) {
 
   // ---------- Helpers ----------
@@ -13,13 +32,6 @@ if (form) {
     const d = new Date();
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().split('T')[0];
-  }
-
-  function formatDate(iso) {
-    const [y, m, d] = iso.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
-      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-    });
   }
 
   // ---------- Validation ----------
@@ -48,59 +60,26 @@ if (form) {
   // ---------- Setup ----------
   dateInput.min = todayString();
 
-  // ---------- Form Submission (Connected to PHP) ----------
-    // ---------- Form Submission (Connected to PHP) ----------
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  // ---------- Form Submission (Just validation, form submits natively) ----------
+  form.addEventListener('submit', (e) => {
     statusEl.textContent = 'Booking...';
     statusEl.style.color = 'var(--primary)';
 
-    const data = new FormData();
-    data.append('name', form.elements.name.value.trim());
-    data.append('email', form.elements.email.value.trim());
-    data.append('phone', form.elements.phone.value.replace(/\s+/g, ''));
-    data.append('service', form.elements.service.value);
-    data.append('date', form.elements.date.value);
-    data.append('time', form.elements.time.value);
-    data.append('message', form.elements.message.value.trim());
-
-    // Validate (we have to pass a plain object to validate now)
     const validateData = {
-        name: data.get('name'),
-        phone: data.get('phone'),
-        service: data.get('service'),
-        date: data.get('date'),
-        time: data.get('time')
+        name: form.elements.name.value.trim(),
+        phone: form.elements.phone.value.replace(/\s+/g, ''),
+        service: form.elements.service.value,
+        date: form.elements.date.value,
+        time: form.elements.time.value
     };
 
+    // If validation fails, STOP the form from submitting
     if (!validate(validateData)) {
+      e.preventDefault(); 
       statusEl.textContent = '';
       return;
     }
-
-    try {
-      // Send FormData directly to book.php. No headers!
-      const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/book.php', {
-        method: 'POST',
-        body: data 
-      });
-
-      const result = await response.json();
-
-      if (result.status === 'success') {
-        statusEl.textContent = '✅ ' + result.message;
-        statusEl.style.color = 'green';
-        form.reset();
-        dateInput.min = todayString();
-      } else {
-        statusEl.textContent = '❌ ' + result.message;
-        statusEl.style.color = 'red';
-      }
-    } catch (error) {
-      console.error(error);
-      statusEl.textContent = '❌ Error connecting to server.';
-      statusEl.style.color = 'red';
-    }
+    // If validation passes, the form will naturally submit to the URL in the <form action="...">
   });
 
   // Clear the error state as the user fixes a field
