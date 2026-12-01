@@ -49,33 +49,41 @@ if (form) {
   dateInput.min = todayString();
 
   // ---------- Form Submission (Connected to PHP) ----------
+    // ---------- Form Submission (Connected to PHP) ----------
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     statusEl.textContent = 'Booking...';
     statusEl.style.color = 'var(--primary)';
 
-    const data = {
-  name: form.elements.name.value.trim(),
-  email: form.elements.email.value.trim(), // Assuming you added an email input to the HTML
-  phone: form.elements.phone.value.replace(/\s+/g, ''),
-  service: form.elements.service.value,
-  date: form.elements.date.value,
-  time: form.elements.time.value,
-  message: form.elements.message.value.trim()
-};
+    const data = new FormData();
+    data.append('name', form.elements.name.value.trim());
+    data.append('email', form.elements.email.value.trim());
+    data.append('phone', form.elements.phone.value.replace(/\s+/g, ''));
+    data.append('service', form.elements.service.value);
+    data.append('date', form.elements.date.value);
+    data.append('time', form.elements.time.value);
+    data.append('message', form.elements.message.value.trim());
 
-    if (!validate(data)) {
+    // Validate (we have to pass a plain object to validate now)
+    const validateData = {
+        name: data.get('name'),
+        phone: data.get('phone'),
+        service: data.get('service'),
+        date: data.get('date'),
+        time: data.get('time')
+    };
+
+    if (!validate(validateData)) {
       statusEl.textContent = '';
       return;
     }
 
     try {
-      // Send data to the PHP backend
-      const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/index.php?action=book', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-});
+      // Send FormData directly to book.php. No headers!
+      const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/book.php', {
+        method: 'POST',
+        body: data 
+      });
 
       const result = await response.json();
 
@@ -84,9 +92,6 @@ if (form) {
         statusEl.style.color = 'green';
         form.reset();
         dateInput.min = todayString();
-        
-        // Optional: If you want to refresh the page to show updated data, uncomment below
-        // setTimeout(() => window.location.reload(), 2000); 
       } else {
         statusEl.textContent = '❌ ' + result.message;
         statusEl.style.color = 'red';
