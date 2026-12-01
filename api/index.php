@@ -1,6 +1,6 @@
 <?php
-// Allow CORS and JSON
-header("Access-Control-Allow-Origin: https://everestdental.vercel.app"); 
+// Allow CORS
+header("Access-Control-Allow-Origin: *"); // Allow all for now to test
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
@@ -19,9 +19,12 @@ switch ($endpoint) {
     case 'appointments':
         require_once 'appointments.php';
         break;
+    case 'book': // Add this case for your new file
+        require_once 'book.php';
+        break;
     default:
         http_response_code(404);
-        echo json_encode(["message" => "Endpoint not found"]);
+        echo json_encode(["message" => "Endpoint not found", "requested" => $endpoint]);
         break;
 }
 ?>
