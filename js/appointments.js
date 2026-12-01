@@ -55,13 +55,14 @@ if (form) {
     statusEl.style.color = 'var(--primary)';
 
     const data = {
-      name: form.elements.name.value.trim(),
-      phone: form.elements.phone.value.replace(/\s+/g, ''),
-      service: form.elements.service.value,
-      date: form.elements.date.value,
-      time: form.elements.time.value,
-      message: form.elements.message.value.trim()
-    };
+  name: form.elements.name.value.trim(),
+  email: form.elements.email.value.trim(), // Assuming you added an email input to the HTML
+  phone: form.elements.phone.value.replace(/\s+/g, ''),
+  service: form.elements.service.value,
+  date: form.elements.date.value,
+  time: form.elements.time.value,
+  message: form.elements.message.value.trim()
+};
 
     if (!validate(data)) {
       statusEl.textContent = '';
@@ -72,7 +73,6 @@ if (form) {
       // Send data to the PHP backend
       const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/appointments.php', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
