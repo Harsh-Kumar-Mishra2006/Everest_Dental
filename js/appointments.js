@@ -72,6 +72,7 @@ if (form) {
       // Send data to the PHP backend
       const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/appointments.php', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
