@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up - Everest Dental</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        .field { margin-bottom: 1rem; }
+        .field label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        .field input { width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 0.8rem; background: #0b4d5c; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; margin-top: 1rem; }
+        .btn:hover { background: #1d6e7e; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Create Account</h2>
+    <!-- Form submits directly to the PHP backend -->
+    <form action="https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=signup" method="POST">
+        <div class="field">
+            <label>Full Name</label>
+            <input type="text" name="name" required>
+        </div>
+        <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="field">
+            <label>Phone</label>
+            <input type="text" name="phone" required>
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" required>
+        </div>
+        <div class="field">
+            <label>Invite Code (Optional)</label>
+            <input type="text" name="invite_code" placeholder="Doctors only">
+        </div>
+        <button type="submit" class="btn">Sign Up</button>
+    </form>
+    <p style="text-align:center; margin-top: 1rem;"><a href="login.html">Already have an account? Login</a></p>
+</div>
+
+</body>
+</html>
