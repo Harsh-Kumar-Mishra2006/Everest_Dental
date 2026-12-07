@@ -1,6 +1,9 @@
 <?php
 require_once 'config.php';
 
+ini_set('log_errors', 1);
+ini_set('error_log', __DIR__ . '/my_errors.log');
+
 $action = $_GET['action'] ?? '';
 
 // Helper to read JSON inputs if frontend sends JSON
