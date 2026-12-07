@@ -1,64 +1,44 @@
+// js/auth-check.js
 document.addEventListener('DOMContentLoaded', async () => {
-    const navLinks = document.getElementById('navLinks');
-    if (!navLinks) return;
+    const API_BASE_URL = "https://harsh-kumar-mishra.infinityfreeapp.com/api";
+    const navLinks = document.getElementById('navLinks'); // Ensure your <ul> has id="navLinks"
+    
+    // Find the current "Book appointment" button to insert login before it
+    const loginLi = document.createElement('li');
+    loginLi.id = "nav-auth-item";
 
     try {
-        // Ask the PHP backend if the user is logged in
-        const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=check_session', {
-            credentials: 'include' // Crucial for sending the session cookie
+        const response = await fetch(`${API_BASE_URL}/auth.php?action=check_session`, {
+            credentials: 'include' // Crucial
         });
-        
-        const result = await response.json();
+        const data = await response.json();
 
-        // Find the existing "Book Appointment" button to keep it in the menu
-        const bookBtn = navLinks.querySelector('.btn-small');
-        const bookBtnHtml = bookBtn ? bookBtn.outerHTML : '';
-
-        if (result.status === 'success') {
-            const userName = result.user.name.split(' ')[0]; // Get first name
-            const role = result.user.role;
-
-            // Build the new navigation links for logged-in users
-            let newLinks = `
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About us</a></li>
-                <li><a href="services.html">Services</a></li>
-                <li><a href="contact.html">Contact us</a></li>
+        if (data.status === 'success') {
+            // User IS logged in
+            loginLi.innerHTML = `
+                <a href="profile.html" style="font-weight: 600; color: var(--primary);">Hi, ${data.user.name.split(' ')[0]}</a>
+                <a href="#" onclick="logout()" style="color: #e74c3c; margin-left: 10px;">Logout</a>
             `;
-
-            if (role === 'doctor') {
-                newLinks += `<li><a href="https://harsh-kumar-mishra.infinityfreeapp.com/appointmentsCheck.php">Dashboard</a></li>`;
-            } else {
-                newLinks += `<li><a href="#appointment" class="btn btn-small">Book appointment</a></li>`;
-            }
-
-            newLinks += `
-                <li><a href="profile.html">Hi, ${userName}</a></li>
-                <li><a href="#" onclick="logoutUser()" style="color: #c0392b;">Logout</a></li>
-            `;
-
-            navLinks.innerHTML = newLinks;
-
         } else {
-            // User is NOT logged in. Show Login/Signup
-            navLinks.innerHTML = `
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About us</a></li>
-                <li><a href="services.html">Services</a></li>
-                <li><a href="contact.html">Contact us</a></li>
-                <li><a href="login.html">Login</a></li>
-                <li><a href="signup.html" class="btn btn-small">Signup</a></li>
-            `;
+            // User is NOT logged in
+            loginLi.innerHTML = `<a href="login.html">Login / Sign Up</a>`;
         }
+        
+        // Insert before the "Book appointment" button
+        const bookBtn = navLinks.querySelector('.btn-small');
+        navLinks.insertBefore(loginLi, bookBtn.parentNode);
+
     } catch (error) {
-        console.error("Auth check failed:", error);
+        console.error("Auth check failed", error);
+        loginLi.innerHTML = `<a href="login.html">Login / Sign Up</a>`;
+        const bookBtn = navLinks.querySelector('.btn-small');
+        navLinks.insertBefore(loginLi, bookBtn.parentNode);
     }
 });
 
-// Logout function
-async function logoutUser() {
-    await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=logout', {
-        credentials: 'include'
-    });
+// Logout function accessible globally
+window.logout = async function() {
+    const API_BASE_URL = "https://harsh-kumar-mishra.infinityfreeapp.com/api";
+    await fetch(`${API_BASE_URL}/auth.php?action=logout`, { credentials: 'include' });
     window.location.href = 'index.html';
 }

@@ -10,14 +10,15 @@
         .field input { width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
         .btn { width: 100%; padding: 0.8rem; background: #0b4d5c; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; margin-top: 1rem; }
         .btn:hover { background: #1d6e7e; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        .message { text-align: center; margin-top: 1rem; font-weight: bold; font-size: 0.9rem; }
     </style>
 </head>
 <body>
 
 <div class="card">
     <h2>Create Account</h2>
-    <!-- Form submits directly to the PHP backend -->
-    <form action="https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=signup" method="POST">
+    <form id="signupForm">
         <div class="field">
             <label>Full Name</label>
             <input type="text" name="name" required>
@@ -38,10 +39,55 @@
             <label>Invite Code (Optional)</label>
             <input type="text" name="invite_code" placeholder="Doctors only">
         </div>
-        <button type="submit" class="btn">Sign Up</button>
+        <button type="submit" class="btn" id="submitBtn">Sign Up</button>
+        <p class="message" id="statusMsg"></p>
     </form>
     <p style="text-align:center; margin-top: 1rem;"><a href="login.html">Already have an account? Login</a></p>
 </div>
 
+<script>
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    
+    btn.textContent = 'Creating...';
+    btn.disabled = true;
+    statusMsg.textContent = '';
+
+    // We use FormData to grab all fields easily
+    const formData = new FormData(e.target);
+
+    try {
+        const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=signup', {
+            method: 'POST',
+            body: formData, // PHP reads this perfectly as $_POST
+            credentials: 'include'
+        });
+        
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            statusMsg.style.color = 'green';
+            statusMsg.textContent = 'Account created! Redirecting to login...';
+            
+            // Wait 2 seconds, then send them to login
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+        } else {
+            statusMsg.style.color = 'red';
+            statusMsg.textContent = data.message;
+            btn.textContent = 'Sign Up';
+            btn.disabled = false;
+        }
+    } catch (error) {
+        statusMsg.style.color = 'red';
+        statusMsg.textContent = 'Server error. Try again.';
+        btn.textContent = 'Sign Up';
+        btn.disabled = false;
+    }
+});
+</script>
 </body>
 </html>

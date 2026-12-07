@@ -11,9 +11,13 @@
         .header h1 { color: #0b4d5c; margin: 0; }
         .logout-btn { background: #e74c3c; color: white; padding: 0.6rem 1.2rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; text-decoration: none; font-weight: 600;}
         .logout-btn:hover { background: #c0392b; }
-        .info-group { margin-bottom: 1.5rem; background: #f9fcfd; padding: 1.2rem; border-radius: 8px; border-left: 4px solid #0b4d5c; }
+        .info-group { margin-bottom: 1rem; background: #f9fcfd; padding: 1.2rem; border-radius: 8px; border-left: 4px solid #0b4d5c; display: flex; justify-content: space-between; align-items: center;}
         .info-group strong { display: block; color: #0b4d5c; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.3rem; }
         .info-group span { font-size: 1.1rem; color: #333; }
+        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+        .status-pending { background: #ffeaa7; color: #d63031; }
+        .status-confirmed { background: #55efc4; color: #00b894; }
+        .status-cancelled { background: #fab1a0; color: #d63031; }
     </style>
 </head>
 <body>
@@ -25,13 +29,15 @@
     </div>
 
     <div id="profileContent" style="display:none;">
-        <div class="info-group">
-            <strong>Name</strong>
-            <span id="userName">Loading...</span>
-        </div>
-        <div class="info-group">
-            <strong>Role</strong>
-            <span id="userRole">Loading...</span>
+        <div class="info-group" style="border-left: none; background: #e3f0f5;">
+            <div>
+                <strong>Welcome back,</strong>
+                <span id="userName" style="font-weight: bold; font-size: 1.3rem;"></span>
+            </div>
+            <div>
+                <strong>Role</strong>
+                <span id="userRole" style="text-transform: capitalize;"></span>
+            </div>
         </div>
 
         <h2 style="color: #0b4d5c; margin-top: 3rem;">My Appointments</h2>
@@ -46,25 +52,25 @@
 </div>
 
 <script>
-// 1. Check if the user is logged in when the page loads
+const API_BASE_URL = "https://harsh-kumar-mishra.infinityfreeapp.com/api";
+
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=check_session', {
+        // 1. Verify Login
+        const response = await fetch(`${API_BASE_URL}/auth.php?action=check_session`, {
             credentials: 'include'
         });
         const result = await response.json();
 
         if (result.status === 'success') {
-            // Show profile info
             document.getElementById('loading').style.display = 'none';
             document.getElementById('profileContent').style.display = 'block';
             document.getElementById('userName').textContent = result.user.name;
-            document.getElementById('userRole').textContent = result.user.role.toUpperCase();
+            document.getElementById('userRole').textContent = result.user.role;
 
-            // Fetch their specific appointments
+            // 2. Fetch Appointments
             fetchMyAppointments();
         } else {
-            // Not logged in, kick them out
             window.location.href = 'login.html';
         }
     } catch (error) {
@@ -73,11 +79,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// 2. Fetch appointments for this specific patient
 async function fetchMyAppointments() {
     try {
-        const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/book.php', {
-            method: 'GET',
+        const response = await fetch(`${API_BASE_URL}/appointments.php?action=list`, {
             credentials: 'include'
         });
         const result = await response.json();
@@ -85,13 +89,17 @@ async function fetchMyAppointments() {
         const listEl = document.getElementById('appointmentList');
         listEl.innerHTML = '';
 
-        if (result.status === 'success' && result.data.length > 0) {
-            result.data.forEach(appt => {
+        if (result.status === 'success' && result.appointments.length > 0) {
+            result.appointments.forEach(appt => {
+                const statusClass = `status-${appt.status.toLowerCase()}`;
                 const div = document.createElement('div');
                 div.className = 'info-group';
                 div.innerHTML = `
-                    <strong>${appt.service} on ${appt.date} at ${appt.time}</strong>
-                    <span style="font-size: 0.9rem; color: #555;">Status: ${appt.status}</span>
+                    <div>
+                        <strong>${appt.service} on ${appt.date} at ${appt.time}</strong>
+                        <span style="font-size: 0.9rem; color: #555;">Dr. Note: ${appt.message || 'None'}</span>
+                    </div>
+                    <span class="status-badge ${statusClass}">${appt.status}</span>
                 `;
                 listEl.appendChild(div);
             });
@@ -100,17 +108,14 @@ async function fetchMyAppointments() {
         }
     } catch (error) {
         console.error("Error fetching appointments:", error);
+        document.getElementById('appointmentList').innerHTML = '<p style="color: red;">Failed to load appointments.</p>';
     }
 }
 
-// 3. Logout function
 async function logout() {
-    await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=logout', {
-        credentials: 'include'
-    });
+    await fetch(`${API_BASE_URL}/auth.php?action=logout`, { credentials: 'include' });
     window.location.href = 'index.html';
 }
 </script>
-
 </body>
 </html>

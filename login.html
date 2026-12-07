@@ -13,6 +13,7 @@
         .field input { width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem;}
         .btn { width: 100%; padding: 0.9rem; background: #0b4d5c; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; margin-top: 1rem; transition: 0.2s;}
         .btn:hover { background: #1d6e7e; }
+        .btn:disabled { background: #ccc; }
         .message { text-align: center; margin-top: 1rem; font-size: 0.9rem; font-weight: bold;}
         .link { text-align: center; margin-top: 1.5rem; font-size: 0.9rem; }
         .link a { color: #0b4d5c; text-decoration: none; font-weight: 600;}
@@ -22,7 +23,6 @@
 
 <div class="card">
     <h2>Welcome Back</h2>
-    
     <form id="loginForm">
         <div class="field">
             <label>Email</label>
@@ -35,7 +35,6 @@
         <button type="submit" class="btn" id="submitBtn">Login</button>
         <p class="message" id="statusMsg"></p>
     </form>
-    
     <p class="link">Don't have an account? <a href="signup.html">Sign up here</a></p>
 </div>
 
@@ -55,7 +54,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         const response = await fetch('https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=login', {
             method: 'POST',
             body: formData,
-            credentials: 'include' // Crucial for passing session cookies
+            credentials: 'include'
         });
         
         const result = await response.json();
@@ -66,9 +65,9 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             
             // Redirect based on role
             if (result.user.role === 'doctor') {
-                window.location.href = 'https://harsh-kumar-mishra.infinityfreeapp.com/appointmentsCheck.php';
+                window.location.href = 'doctor.html'; // Create this later
             } else {
-                window.location.href = 'profile.html';
+                window.location.href = 'profile.html'; // Patient dashboard
             }
         } else {
             statusMsg.style.color = 'red';
@@ -84,6 +83,5 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     }
 });
 </script>
-
 </body>
 </html>
