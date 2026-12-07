@@ -1,7 +1,22 @@
 <?php
 // 1. Set CORS Headers globally for Vercel
-$allowed_origin = "https://everestdental.vercel.app"; 
-header("Access-Control-Allow-Origin: $allowed_origin");
+// 1. Set CORS Headers globally
+$allowed_origins = [
+    "https://everestdental.vercel.app", // Your live Vercel site
+    "http://127.0.0.1:5500",            // VS Code Live Server
+    "http://localhost:5500",            // Localhost alternative
+    "http://localhost:3000"             // In case you use React/Next.js later
+];
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if (in_array($origin, $allowed_origins)) {
+    header("Access-Control-Allow-Origin: $origin");
+} else {
+    // Fallback just in case
+    header("Access-Control-Allow-Origin: https://everestdental.vercel.app");
+}
+
 header("Access-Control-Allow-Credentials: true");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
