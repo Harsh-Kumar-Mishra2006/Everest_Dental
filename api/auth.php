@@ -1,20 +1,15 @@
 <?php
-// Allow CORS
-header("Access-Control-Allow-Origin: https://everestdental.vercel.app"); // Change this to your cPanel domain later
-header("Access-Control-Allow-Credentials: true"); 
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
-session_start();
 require_once 'config.php';
 
 $action = $_GET['action'] ?? '';
+
+// Helper to read JSON inputs if frontend sends JSON
+if (empty($_POST) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $json = json_decode(file_get_contents('php://input'), true);
+    if (is_array($json)) {
+        $_POST = array_merge($_POST, $json);
+    }
+}
 
 // 1. SIGNUP
 if ($action === 'signup') {
@@ -29,7 +24,6 @@ if ($action === 'signup') {
         exit;
     }
 
-    // Check if email exists
     $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
     $stmt->execute([$email]);
     if ($stmt->rowCount() > 0) {
@@ -37,10 +31,8 @@ if ($action === 'signup') {
         exit;
     }
 
-    // The Secret Code Logic
-    $role = 'patient'; // Default
-    $SECRET_DOCTOR_CODE = 'DAANTH-DOC-2026'; // CHANGE THIS TO YOUR SECRET CODE
-    
+    $role = 'patient';
+    $SECRET_DOCTOR_CODE = 'DAANTH-DOC-2026'; 
     if (!empty($invite_code) && $invite_code === $SECRET_DOCTOR_CODE) {
         $role = 'doctor';
     }
@@ -82,10 +74,12 @@ elseif ($action === 'login') {
 // 3. LOGOUT
 elseif ($action === 'logout') {
     session_destroy();
+    // Clear the cookie
+    setcookie(session_name(), '', time() - 3600, '/');
     echo json_encode(["status" => "success", "message" => "Logged out."]);
 }
 
-// 4. CHECK SESSION (Used by the frontend to show/hide buttons)
+// 4. CHECK SESSION
 elseif ($action === 'check_session') {
     if (isset($_SESSION['user_id'])) {
         echo json_encode([
