@@ -39,43 +39,58 @@
 </div>
 
 <script>
-document.getElementById('loginForm').addEventListener('submit', function(e) {
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
     const statusMsg = document.getElementById('statusMsg');
     
     btn.textContent = 'Logging in...';
     btn.disabled = true;
-
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = 'https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=login';
-    form.target = 'hidden_iframe';
+    statusMsg.textContent = '';
 
     const formData = new FormData(e.target);
-    for (const [key, value] of formData.entries()) {
-        const hiddenField = document.createElement('input');
-        hiddenField.type = 'hidden';
-        hiddenField.name = key;
-        hiddenField.value = value;
-        form.appendChild(hiddenField);
+
+    try {
+        const apiUrl = 'https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=login';
+        const proxyUrl = 'https://corsproxy.org/?' + encodeURIComponent(apiUrl);
+        
+        const response = await fetch(proxyUrl, {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+
+        if (result.status === 'success') {
+            statusMsg.style.color = 'green';
+            statusMsg.textContent = 'Login successful! Redirecting...';
+            
+            // Save Token to LocalStorage
+            localStorage.setItem('authToken', result.token);
+            localStorage.setItem('userName', result.user.name);
+            localStorage.setItem('userRole', result.user.role);
+
+            // Redirect based on role
+            if (result.user.role === 'doctor') {
+                window.location.href = 'doctor.html'; 
+            } else {
+                window.location.href = 'profile.html'; 
+            }
+        } else {
+            statusMsg.style.color = 'red';
+            statusMsg.textContent = result.message;
+            btn.textContent = 'Login';
+            btn.disabled = false;
+        }
+    } catch (error) {
+        console.error("Login Error:", error);
+        statusMsg.style.color = 'red';
+        statusMsg.textContent = 'Network error. Please try again.';
+        btn.textContent = 'Login';
+        btn.disabled = false;
     }
-    
-    const flag = document.createElement('input');
-    flag.type = 'hidden'; flag.name = 'is_form'; flag.value = '1';
-    form.appendChild(flag);
-
-    document.body.appendChild(form);
-    form.submit();
-    
-    statusMsg.style.color = 'green';
-    statusMsg.textContent = 'Checking credentials...';
 });
-
-const iframe = document.createElement('iframe');
-iframe.name = 'hidden_iframe';
-iframe.style.display = 'none';
-document.body.appendChild(iframe);
 </script>
+
 </body>
 </html>
