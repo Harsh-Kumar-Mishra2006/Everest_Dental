@@ -59,7 +59,8 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
 
     try {
         const apiUrl = 'https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=signup';
-        const proxyUrl = 'https://corsproxy.org/?' + encodeURIComponent(apiUrl);
+        // USING CORSPROXY.IO WITH API KEY (Free public key)
+        const proxyUrl = 'https://proxy.corsfix.com/?' + apiUrl;
         
         const response = await fetch(proxyUrl, {
             method: 'POST',

@@ -52,7 +52,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 
     try {
         const apiUrl = 'https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=login';
-        const proxyUrl = 'https://corsproxy.org/?' + encodeURIComponent(apiUrl);
+        const proxyUrl = 'https://proxy.corsfix.com/?' + apiUrl;
         
         const response = await fetch(proxyUrl, {
             method: 'POST',
@@ -65,12 +65,10 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             statusMsg.style.color = 'green';
             statusMsg.textContent = 'Login successful! Redirecting...';
             
-            // Save Token to LocalStorage
             localStorage.setItem('authToken', result.token);
             localStorage.setItem('userName', result.user.name);
             localStorage.setItem('userRole', result.user.role);
 
-            // Redirect based on role
             if (result.user.role === 'doctor') {
                 window.location.href = 'doctor.html'; 
             } else {
@@ -91,6 +89,5 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     }
 });
 </script>
-
 </body>
 </html>
