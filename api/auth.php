@@ -1,12 +1,9 @@
 <?php
 require_once 'config.php';
 
-ini_set('log_errors', 1);
-ini_set('error_log', __DIR__ . '/my_errors.log');
-
 $action = $_GET['action'] ?? '';
 
-// Helper to read JSON inputs if frontend sends JSON
+// Read JSON input
 if (empty($_POST) && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $json = json_decode(file_get_contents('php://input'), true);
     if (is_array($json)) {
@@ -60,37 +57,17 @@ elseif ($action === 'login') {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($user && password_verify($password, $user['password'])) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['name'] = $user['name'];
-        $_SESSION['role'] = $user['role'];
+        // Create a simple token (base64 encoded string)
+        $token = base64_encode($user['id'] . ':' . $user['role'] . ':' . time());
 
         echo json_encode([
             "status" => "success", 
             "message" => "Login successful",
+            "token" => $token,
             "user" => ["name" => $user['name'], "role" => $user['role']]
         ]);
     } else {
         echo json_encode(["status" => "error", "message" => "Invalid email or password."]);
-    }
-}
-
-// 3. LOGOUT
-elseif ($action === 'logout') {
-    session_destroy();
-    // Clear the cookie
-    setcookie(session_name(), '', time() - 3600, '/');
-    echo json_encode(["status" => "success", "message" => "Logged out."]);
-}
-
-// 4. CHECK SESSION
-elseif ($action === 'check_session') {
-    if (isset($_SESSION['user_id'])) {
-        echo json_encode([
-            "status" => "success", 
-            "user" => ["name" => $_SESSION['name'], "role" => $_SESSION['role']]
-        ]);
-    } else {
-        echo json_encode(["status" => "error", "message" => "Not logged in."]);
     }
 }
 ?>

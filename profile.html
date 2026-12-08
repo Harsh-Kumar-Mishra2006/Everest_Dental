@@ -45,44 +45,38 @@
             <p style="color: #666; font-style: italic;">Loading your appointments...</p>
         </div>
     </div>
-
-    <div id="loading" style="text-align: center; color: #666;">
-        <p>Checking session...</p>
-    </div>
 </div>
 
 <script>
 const API_BASE_URL = "https://harsh-kumar-mishra.infinityfreeapp.com/api";
 
 document.addEventListener('DOMContentLoaded', async () => {
-    try {
-        // 1. Verify Login
-        const response = await fetch(`${API_BASE_URL}/auth.php?action=check_session`, {
-            credentials: 'include'
-        });
-        const result = await response.json();
+    const token = localStorage.getItem('authToken');
+    const userName = localStorage.getItem('userName');
+    const userRole = localStorage.getItem('userRole');
 
-        if (result.status === 'success') {
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('profileContent').style.display = 'block';
-            document.getElementById('userName').textContent = result.user.name;
-            document.getElementById('userRole').textContent = result.user.role;
-
-            // 2. Fetch Appointments
-            fetchMyAppointments();
-        } else {
-            window.location.href = 'login.html';
-        }
-    } catch (error) {
-        console.error(error);
+    // If no token, kick them out
+    if (!token) {
         window.location.href = 'login.html';
+        return;
     }
+
+    // Show profile info from LocalStorage (since we don't have check_session anymore)
+    document.getElementById('profileContent').style.display = 'block';
+    document.getElementById('userName').textContent = userName;
+    document.getElementById('userRole').textContent = userRole;
+
+    // Fetch Appointments using the Token
+    fetchMyAppointments(token);
 });
 
-async function fetchMyAppointments() {
+async function fetchMyAppointments(token) {
     try {
         const response = await fetch(`${API_BASE_URL}/appointments.php?action=list`, {
-            credentials: 'include'
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}` // Send Token in Header
+            }
         });
         const result = await response.json();
         
@@ -112,8 +106,10 @@ async function fetchMyAppointments() {
     }
 }
 
-async function logout() {
-    await fetch(`${API_BASE_URL}/auth.php?action=logout`, { credentials: 'include' });
+function logout() {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userRole');
     window.location.href = 'index.html';
 }
 </script>
