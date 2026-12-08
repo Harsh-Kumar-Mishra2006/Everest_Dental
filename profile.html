@@ -46,27 +46,41 @@
         </div>
     </div>
 </div>
-
 <script>
 const API_BASE_URL = "https://harsh-kumar-mishra.infinityfreeapp.com/api";
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // 1. Check if the URL has a token (meaning we just logged in)
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = urlParams.get('token');
+
+    if (urlToken) {
+        // Save to localStorage
+        localStorage.setItem('authToken', urlToken);
+        localStorage.setItem('userName', urlParams.get('name'));
+        localStorage.setItem('userRole', urlParams.get('role'));
+        
+        // Clean the URL for security (removes the ?token=...)
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // 2. Now load the stored token
     const token = localStorage.getItem('authToken');
     const userName = localStorage.getItem('userName');
     const userRole = localStorage.getItem('userRole');
 
-    // If no token, kick them out
+    // If no token, kick to login
     if (!token) {
         window.location.href = 'login.html';
         return;
     }
 
-    // Show profile info from LocalStorage (since we don't have check_session anymore)
+    // 3. Show Profile Info
     document.getElementById('profileContent').style.display = 'block';
     document.getElementById('userName').textContent = userName;
     document.getElementById('userRole').textContent = userRole;
 
-    // Fetch Appointments using the Token
+    // 4. Fetch Appointments using Token
     fetchMyAppointments(token);
 });
 
@@ -75,7 +89,7 @@ async function fetchMyAppointments(token) {
         const response = await fetch(`${API_BASE_URL}/appointments.php?action=list`, {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}` // Send Token in Header
+                'Authorization': `Bearer ${token}`
             }
         });
         const result = await response.json();
