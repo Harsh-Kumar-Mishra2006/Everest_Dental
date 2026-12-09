@@ -10,12 +10,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $service = $_POST['service'] ?? '';
     $message = $_POST['message'] ?? '';
     
+    // FIX: Read the custom header instead of Authorization
     $user_id = null;
-    $headers = getallheaders();
-    $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+    $token = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? '';
     
-    if (!empty($authHeader)) {
-        $token = str_replace('Bearer ', '', $authHeader);
+    if (!empty($token)) {
         $decoded = base64_decode($token);
         $parts = explode(':', $decoded);
         if (count($parts) >= 2) {

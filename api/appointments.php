@@ -1,24 +1,21 @@
 <?php
 require_once 'config.php';
 
-// Get the token from the Headers
-$headers = getallheaders();
-$authHeader = $headers['Authorization'] ?? '';
-$token = str_replace('Bearer ', '', $authHeader);
+// Read the custom header
+$token = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? '';
 
 if (empty($token)) {
     http_response_code(401);
-    echo json_encode(["status" => "error", "message" => "No token provided. Please log in."]);
+    echo json_encode(["status" => "error", "message" => "No token provided."]);
     exit;
 }
 
-// Decode token (Format: id:role:time)
 $decoded = base64_decode($token);
 $parts = explode(':', $decoded);
 
 if (count($parts) < 2) {
     http_response_code(401);
-    echo json_encode(["status" => "error", "message" => "Invalid token."]);
+    echo json_encode(["status" => "error", "message" => "Invalid token format."]);
     exit;
 }
 

@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (urlParams.has('success') && urlParams.get('success') === 'AppointmentBooked') {
         if (statusEl) {
-            statusEl.textContent = '✅ Appointment booked successfully!';
+            statusEl.textContent = 'Appointment booked successfully!';
             statusEl.style.color = 'green';
             // Scroll down to the form automatically
             document.getElementById('appointment').scrollIntoView();

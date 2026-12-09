@@ -669,36 +669,52 @@
 document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formStatus = document.getElementById('formStatus');
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    
     formStatus.textContent = 'Booking...';
     formStatus.style.color = '#0b4d5c';
+    submitBtn.disabled = true;
 
     const formData = new FormData(e.target);
     const token = localStorage.getItem('authToken');
 
     try {
-        // Fetch to Vercel API
+        // 1. Setup Headers correctly
+        const headers = {};
+        if (token) {
+            headers['X-Auth-Token'] = token; // <--- FIXED: Custom Header
+        }
+
+        // 2. Fetch to Vercel API
         const response = await fetch('/api/book.php', {
             method: 'POST',
-            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            headers: headers,
             body: formData
         });
 
-        // Our book.php currently redirects on success. 
-        // If we want a smooth experience, we should modify book.php to return JSON instead of redirecting.
-        // But for now, let's just reset the form and show success.
+        // 3. Read the JSON response from book.php
+        const result = await response.json();
         
-        formStatus.textContent = 'Appointment booked successfully!';
-        formStatus.style.color = 'green';
-        e.target.reset();
-        
-        // If they are logged in, take them to their dashboard to see it
-        if (token) {
-            setTimeout(() => window.location.href = 'dashboard.html', 1500);
+        if (result.status === 'success') {
+            formStatus.textContent = 'Appointment booked successfully!';
+            formStatus.style.color = 'green';
+            e.target.reset();
+            
+            // If they are logged in, take them to their dashboard to see it
+            if (token) {
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            }
+        } else {
+            formStatus.textContent = result.message || 'Error booking appointment.';
+            formStatus.style.color = 'red';
         }
 
     } catch (error) {
-        formStatus.textContent = 'Error booking appointment.';
+        console.error(error);
+        formStatus.textContent = 'Network error. Please try again.';
         formStatus.style.color = 'red';
+    } finally {
+        submitBtn.disabled = false;
     }
 });
 </script>

@@ -90,10 +90,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 4. Fetch Appointments from Vercel API
     try {
+        // Replace your fetch block inside dashboard.html with this:
         const response = await fetch('/api/appointments.php?action=list', {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'X-Auth-Token': token // <--- Custom Header
             }
         });
         
