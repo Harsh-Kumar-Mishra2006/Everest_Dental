@@ -58,11 +58,8 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
     const formData = new FormData(e.target);
 
     try {
-        const apiUrl = 'https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=signup';
-        // USING CORSPROXY.IO WITH API KEY (Free public key)
-        const proxyUrl = 'https://proxy.corsfix.com/?' + apiUrl;
-        
-        const response = await fetch(proxyUrl, {
+        // Standard fetch to Vercel API
+        const response = await fetch('/api/auth.php?action=signup', {
             method: 'POST',
             body: formData
         });

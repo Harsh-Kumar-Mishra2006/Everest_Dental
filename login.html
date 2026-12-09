@@ -51,10 +51,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     const formData = new FormData(e.target);
 
     try {
-        const apiUrl = 'https://harsh-kumar-mishra.infinityfreeapp.com/api/auth.php?action=login';
-        const proxyUrl = 'https://proxy.corsfix.com/?' + apiUrl;
-        
-        const response = await fetch(proxyUrl, {
+        const response = await fetch('/api/auth.php?action=login', {
             method: 'POST',
             body: formData
         });
