@@ -66,11 +66,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             localStorage.setItem('userName', result.user.name);
             localStorage.setItem('userRole', result.user.role);
 
-            if (result.user.role === 'doctor') {
-                window.location.href = 'doctor.html'; 
-            } else {
-                window.location.href = 'profile.html'; 
-            }
+            window.location.href = 'dashboard.html'; 
+            
         } else {
             statusMsg.style.color = 'red';
             statusMsg.textContent = result.message;

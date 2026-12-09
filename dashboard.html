@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Everest Dental</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f4f7f6; margin: 0; padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 2rem; }
+        .header h1 { color: #0b4d5c; margin: 0; }
+        .logout-btn { background: #e74c3c; color: white; padding: 0.6rem 1.2rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; text-decoration: none; font-weight: 600;}
+        .logout-btn:hover { background: #c0392b; }
+        
+        .user-info { margin-bottom: 2rem; background: #e3f0f5; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #0b4d5c; }
+        .user-info h2 { margin: 0 0 0.5rem 0; color: #0b4d5c; }
+        .user-info p { margin: 0; color: #333; font-size: 1.1rem; }
+
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f9fcfd; color: #0b4d5c; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
+        td { font-size: 0.95rem; color: #333; }
+        
+        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+        .status-pending { background: #ffeaa7; color: #d63031; }
+        .status-confirmed { background: #55efc4; color: #00b894; }
+        .status-cancelled { background: #fab1a0; color: #d63031; }
+        .status-completed { background: #74b9ff; color: #0984e3; }
+        
+        select { padding: 0.4rem; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; }
+        .empty-msg { text-align: center; padding: 3rem; color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>My Dashboard</h1>
+        <a href="#" onclick="logout()" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="user-info">
+        <h2>Welcome, <span id="userNameDisplay">Loading...</span></h2>
+        <p>Role: <span id="userRoleDisplay" style="text-transform: capitalize;"></span></p>
+    </div>
+
+    <h3 style="color: #0b4d5c;" id="tableTitle">Appointments</h3>
+    
+    <div class="table-container">
+        <table id="appointmentsTable">
+            <thead>
+                <tr>
+                    <th id="patientHeader" style="display:none;">Patient Name</th>
+                    <th>Date & Time</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th id="actionHeader" style="display:none;">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="5" class="empty-msg">Loading appointments...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('authToken');
+    const userName = localStorage.getItem('userName');
+    const userRole = localStorage.getItem('userRole');
+
+    // 1. Verify Login
+    if (!token || !userName) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    // 2. Display User Info
+    document.getElementById('userNameDisplay').textContent = userName;
+    document.getElementById('userRoleDisplay').textContent = userRole;
+
+    // 3. Adjust UI for Doctor
+    if (userRole === 'doctor') {
+        document.getElementById('patientHeader').style.display = 'table-cell';
+        document.getElementById('actionHeader').style.display = 'table-cell';
+        document.getElementById('tableTitle').textContent = 'All Patient Appointments';
+    }
+
+    // 4. Fetch Appointments from Vercel API
+    try {
+        const response = await fetch('/api/appointments.php?action=list', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        const result = await response.json();
+        const tableBody = document.getElementById('tableBody');
+        tableBody.innerHTML = '';
+
+        if (result.status === 'success' && result.appointments.length > 0) {
+            result.appointments.forEach(appt => {
+                const tr = document.createElement('tr');
+                
+                // Build row based on Role
+                let patientCell = '';
+                if (userRole === 'doctor') {
+                    patientCell = `<td><strong>${appt.name}</strong><br><small>${appt.phone}</small></td>`;
+                }
+
+                const statusClass = `status-${appt.status.toLowerCase()}`;
+                
+                let actionCell = '';
+                if (userRole === 'doctor') {
+                    actionCell = `
+                        <td>
+                            <select onchange="updateStatus(${appt.id}, this.value)">
+                                <option value="pending" ${appt.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                <option value="confirmed" ${appt.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                <option value="completed" ${appt.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                <option value="cancelled" ${appt.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                    `;
+                }
+
+                tr.innerHTML = `
+                    ${patientCell}
+                    <td>${appt.date} <br> <small>${appt.time}</small></td>
+                    <td>${appt.service}</td>
+                    <td><span class="status-badge ${statusClass}">${appt.status}</span></td>
+                    ${actionCell}
+                `;
+                tableBody.appendChild(tr);
+            });
+        } else {
+            const colspan = userRole === 'doctor' ? 5 : 3;
+            tableBody.innerHTML = `<tr><td colspan="${colspan}" class="empty-msg">No appointments found.</td></tr>`;
+        }
+
+    } catch (error) {
+        console.error("Error fetching appointments:", error);
+        document.getElementById('tableBody').innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Failed to load appointments.</td></tr>`;
+    }
+});
+
+// 5. Doctor Status Update Function
+async function updateStatus(id, newStatus) {
+    const token = localStorage.getItem('authToken');
+    try {
+        const response = await fetch('/api/appointments.php?action=update_status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ id: id, status: newStatus })
+        });
+        
+        const result = await response.json();
+        if (result.status === 'success') {
+            alert('Status updated to ' + newStatus);
+        } else {
+            alert('Failed to update status.');
+        }
+    } catch (error) {
+        console.error(error);
+        alert('Network error updating status.');
+    }
+}
+
+function logout() {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userRole');
+    window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>

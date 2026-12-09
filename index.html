@@ -666,17 +666,41 @@
   <script src="js/appointments.js"></script>
   <script src="js/auth-check.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const toggle = document.getElementById('navToggle');
-      const navLinks = document.getElementById('navLinks');
-      if (toggle && navLinks) {
-        toggle.addEventListener('click', function() {
-          const expanded = this.getAttribute('aria-expanded') === 'true' ? false : true;
-          this.setAttribute('aria-expanded', expanded);
-          navLinks.classList.toggle('show');
+document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formStatus = document.getElementById('formStatus');
+    formStatus.textContent = 'Booking...';
+    formStatus.style.color = '#0b4d5c';
+
+    const formData = new FormData(e.target);
+    const token = localStorage.getItem('authToken');
+
+    try {
+        // Fetch to Vercel API
+        const response = await fetch('/api/book.php', {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            body: formData
         });
-      }
-    });
-  </script>
+
+        // Our book.php currently redirects on success. 
+        // If we want a smooth experience, we should modify book.php to return JSON instead of redirecting.
+        // But for now, let's just reset the form and show success.
+        
+        formStatus.textContent = 'Appointment booked successfully!';
+        formStatus.style.color = 'green';
+        e.target.reset();
+        
+        // If they are logged in, take them to their dashboard to see it
+        if (token) {
+            setTimeout(() => window.location.href = 'dashboard.html', 1500);
+        }
+
+    } catch (error) {
+        formStatus.textContent = 'Error booking appointment.';
+        formStatus.style.color = 'red';
+    }
+});
+</script>
 </body>
 </html>

@@ -10,10 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $service = $_POST['service'] ?? '';
     $message = $_POST['message'] ?? '';
     
-    // Extract user_id from Token if they are logged in
     $user_id = null;
     $headers = getallheaders();
-    // Vercel passes headers in lowercase, so we check both
     $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
     
     if (!empty($authHeader)) {
@@ -21,23 +19,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $decoded = base64_decode($token);
         $parts = explode(':', $decoded);
         if (count($parts) >= 2) {
-            $user_id = (int)$parts[0]; // Get the ID from the token
+            $user_id = (int)$parts[0];
         }
     }
 
     if(empty($name) || empty($email) || empty($phone) || empty($date) || empty($time) || empty($service)) {
-        header("Location: https://everestdental.vercel.app/index.html?error=MissingFields");
+        echo json_encode(["status" => "error", "message" => "Missing fields"]);
         exit;
     }
 
     $stmt = $pdo->prepare("INSERT INTO appointments (user_id, name, email, phone, date, time, service, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
     
     if ($stmt->execute([$user_id, $name, $email, $phone, $date, $time, $service, $message])) {
-        header("Location: https://everestdental.vercel.app/index.html?success=AppointmentBooked");
-        exit;
+        echo json_encode(["status" => "success", "message" => "Appointment booked"]);
     } else {
-        header("Location: https://everestdental.vercel.app/index.html?error=DatabaseError");
-        exit;
+        echo json_encode(["status" => "error", "message" => "Database error"]);
     }
 }
 ?>
