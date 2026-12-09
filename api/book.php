@@ -10,8 +10,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $service = $_POST['service'] ?? '';
     $message = $_POST['message'] ?? '';
     
-    // If user is logged in, link the appointment to their user_id
-    $user_id = $_SESSION['user_id'] ?? null;
+    // Extract user_id from Token if they are logged in
+    $user_id = null;
+    $headers = getallheaders();
+    // Vercel passes headers in lowercase, so we check both
+    $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+    
+    if (!empty($authHeader)) {
+        $token = str_replace('Bearer ', '', $authHeader);
+        $decoded = base64_decode($token);
+        $parts = explode(':', $decoded);
+        if (count($parts) >= 2) {
+            $user_id = (int)$parts[0]; // Get the ID from the token
+        }
+    }
 
     if(empty($name) || empty($email) || empty($phone) || empty($date) || empty($time) || empty($service)) {
         header("Location: https://everestdental.vercel.app/index.html?error=MissingFields");
