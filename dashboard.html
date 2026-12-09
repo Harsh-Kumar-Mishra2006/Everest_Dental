@@ -4,181 +4,416 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Everest Dental</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f4f7f6; margin: 0; padding: 2rem; }
-        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        /* ===== GLOBAL RESET & DESIGN TOKENS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #0b4d5c;
+            --primary-light: #1d6e7e;
+            --accent: #e8f4f8;
+            --text-dark: #1e2b32;
+            --text-soft: #3c4b54;
+            --bg-white: #ffffff;
+            --bg-light: #f9fcfd;
+            --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 12px 28px rgba(0, 30, 40, 0.08);
+            --shadow-lg: 0 24px 48px rgba(11, 77, 92, 0.12);
+            --radius-md: 18px;
+            --radius-sm: 12px;
+            --font-display: 'Fraunces', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        a { text-decoration: none; color: inherit; transition: all 0.2s ease; }
+        ul { list-style: none; }
+
+        /* ===== NAVBAR ===== */
+        .site-header {
+            background: var(--bg-white);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.5rem;
+            max-width: 1280px;
+            margin: 0 auto;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+        .brand-icon { width: 44px; height: 44px; border-radius: 12px; object-fit: contain; background: var(--accent); padding: 4px; }
+        .nav-links { display: flex; align-items: center; gap: 1.8rem; }
+        .nav-links a { font-weight: 500; font-size: 0.95rem; color: var(--text-soft); padding: 0.4rem 0; }
+        .nav-links a:hover { color: var(--primary); }
+        .btn-small { background: var(--primary); color: white !important; padding: 0.6rem 1.4rem !important; border-radius: 40px; font-weight: 600; }
+
+        /* ===== MAIN DASHBOARD CONTENT ===== */
+        .dashboard-wrapper {
+            flex: 1;
+            padding: 3rem 0;
+        }
+
+        .dashboard-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(11, 77, 92, 0.08);
+        }
+
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 2rem; }
-        .header h1 { color: #0b4d5c; margin: 0; }
-        .logout-btn { background: #e74c3c; color: white; padding: 0.6rem 1.2rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; text-decoration: none; font-weight: 600;}
-        .logout-btn:hover { background: #c0392b; }
+        .header h1 { color: var(--primary); font-family: var(--font-display); margin: 0; font-size: 2rem; }
         
-        .user-info { margin-bottom: 2rem; background: #e3f0f5; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #0b4d5c; }
-        .user-info h2 { margin: 0 0 0.5rem 0; color: #0b4d5c; }
+        .user-info { margin-bottom: 2.5rem; background: #e3f0f5; padding: 1.5rem; border-radius: var(--radius-sm); border-left: 4px solid var(--primary); }
+        .user-info h2 { margin: 0 0 0.5rem 0; color: var(--primary); }
         .user-info p { margin: 0; color: #333; font-size: 1.1rem; }
 
+        /* ===== TABLE DESIGN ===== */
         .table-container { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #eee; }
-        th { background: #f9fcfd; color: #0b4d5c; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
-        td { font-size: 0.95rem; color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; min-width: 800px; }
+        th, td { padding: 1.2rem 1rem; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; }
+        th { background: var(--bg-light); color: var(--primary); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
+        td { font-size: 0.95rem; color: var(--text-dark); }
         
-        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+        /* Patient Info Formatting */
+        .patient-block strong { display: block; font-size: 1rem; color: var(--primary); margin-bottom: 0.2rem; }
+        .patient-block span { display: block; font-size: 0.85rem; color: var(--text-soft); }
+        
+        /* Status Badges */
+        .status-badge { padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; display: inline-block; }
         .status-pending { background: #ffeaa7; color: #d63031; }
         .status-confirmed { background: #55efc4; color: #00b894; }
         .status-cancelled { background: #fab1a0; color: #d63031; }
         .status-completed { background: #74b9ff; color: #0984e3; }
         
-        select { padding: 0.4rem; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; }
-        .empty-msg { text-align: center; padding: 3rem; color: #666; font-style: italic; }
+        /* Buttons */
+        select { padding: 0.5rem; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; outline: none; cursor: pointer; }
+        .btn-download { background: #f1f2f6; color: var(--primary); border: 1px solid #dfe4ea; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 0.4rem; }
+        .btn-download:hover { background: #dfe4ea; color: #0b4d5c; }
+        
+        .empty-msg { text-align: center; padding: 3rem; color: #666; font-style: italic; font-size: 1.1rem; }
+
+        /* ===== FOOTER ===== */
+        .site-footer { background: linear-gradient(145deg, #0a3f4b 0%, #0f4f5e 100%); color: #d9eef5; padding: 3.5rem 0 1.5rem; margin-top: auto; border-top: 4px solid var(--primary-light); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+        .footer-brand-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+        .footer-brand-wrap img { width: 48px; height: 48px; border-radius: 14px; object-fit: contain; background: rgba(255, 255, 255, 0.1); padding: 4px; }
+        .footer-brand { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: white; line-height: 1.3; }
+        .site-footer p { color: #b8d4dd; font-size: 0.95rem; line-height: 1.7; }
+        .footer-title { font-family: var(--font-display); font-weight: 600; color: white; font-size: 1.15rem; margin-bottom: 1.2rem; }
+        .site-footer ul { display: flex; flex-direction: column; gap: 0.7rem; }
+        .site-footer li a { color: #cfe2e9; font-size: 0.95rem; transition: all 0.2s; }
+        .site-footer li a:hover { color: white; transform: translateX(6px); }
+        .footer-bottom { text-align: center; padding-top: 1.8rem; font-size: 0.9rem; color: #9bb8c4; }
+
+        @media (max-width: 768px) {
+            .nav-toggle { display: block; }
+            .nav-links { display: none; width: 100%; flex-direction: column; padding-top: 1rem; }
+            .nav-links.show { display: flex; }
+            .header { flex-direction: column; gap: 1rem; text-align: center; }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1>My Dashboard</h1>
-        <a href="#" onclick="logout()" class="logout-btn">Logout</a>
-    </div>
+    <!-- ===== NAVBAR ===== -->
+    <header class="site-header">
+        <nav class="navbar">
+            <a href="index.html" class="brand">
+                <img src="./images/IMG-20261011-WA0049.jpg" alt="Logo" class="brand-icon">
+                <span>Everest Dental</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="#" onclick="logout()" style="color: #e74c3c; font-weight: bold;">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <div class="user-info">
-        <h2>Welcome, <span id="userNameDisplay">Loading...</span></h2>
-        <p>Role: <span id="userRoleDisplay" style="text-transform: capitalize;"></span></p>
-    </div>
+    <!-- ===== DASHBOARD CONTENT ===== -->
+    <main class="dashboard-wrapper">
+        <div class="container">
+            <div class="dashboard-container">
+                <div class="header">
+                    <h1>My Dashboard</h1>
+                </div>
 
-    <h3 style="color: #0b4d5c;" id="tableTitle">Appointments</h3>
-    
-    <div class="table-container">
-        <table id="appointmentsTable">
-            <thead>
-                <tr>
-                    <th id="patientHeader" style="display:none;">Patient Name</th>
-                    <th>Date & Time</th>
-                    <th>Service</th>
-                    <th>Status</th>
-                    <th id="actionHeader" style="display:none;">Action</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody">
-                <tr><td colspan="5" class="empty-msg">Loading appointments...</td></tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+                <div class="user-info">
+                    <h2>Welcome, <span id="userNameDisplay">Loading...</span></h2>
+                    <p>Role: <span id="userRoleDisplay" style="text-transform: capitalize;"></span></p>
+                </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', async () => {
-    const token = localStorage.getItem('authToken');
-    const userName = localStorage.getItem('userName');
-    const userRole = localStorage.getItem('userRole');
-
-    // 1. Verify Login
-    if (!token || !userName) {
-        window.location.href = 'login.html';
-        return;
-    }
-
-    // 2. Display User Info
-    document.getElementById('userNameDisplay').textContent = userName;
-    document.getElementById('userRoleDisplay').textContent = userRole;
-
-    // 3. Adjust UI for Doctor
-    if (userRole === 'doctor') {
-        document.getElementById('patientHeader').style.display = 'table-cell';
-        document.getElementById('actionHeader').style.display = 'table-cell';
-        document.getElementById('tableTitle').textContent = 'All Patient Appointments';
-    }
-
-    // 4. Fetch Appointments from Vercel API
-    try {
-        // Replace your fetch block inside dashboard.html with this:
-        const response = await fetch('/api/appointments.php?action=list', {
-            method: 'GET',
-            headers: {
-                'X-Auth-Token': token // <--- Custom Header
-            }
-        });
-        
-        const result = await response.json();
-        const tableBody = document.getElementById('tableBody');
-        tableBody.innerHTML = '';
-
-        if (result.status === 'success' && result.appointments.length > 0) {
-            result.appointments.forEach(appt => {
-                const tr = document.createElement('tr');
+                <h3 style="color: var(--primary); font-family: var(--font-display); margin-bottom: 1rem;" id="tableTitle">Appointments</h3>
                 
-                // Build row based on Role
-                let patientCell = '';
-                if (userRole === 'doctor') {
-                    patientCell = `<td><strong>${appt.name}</strong><br><small>${appt.phone}</small></td>`;
-                }
+                <div class="table-container">
+                    <table id="appointmentsTable">
+                        <thead>
+                            <tr>
+                                <th id="patientHeader" style="display:none;">Patient Details</th>
+                                <th>Appointment Info</th>
+                                <th>Service & Notes</th>
+                                <th>Status</th>
+                                <th>Receipt</th>
+                                <th id="actionHeader" style="display:none;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="6" class="empty-msg">Loading appointments...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
 
-                const statusClass = `status-${appt.status.toLowerCase()}`;
-                
-                let actionCell = '';
-                if (userRole === 'doctor') {
-                    actionCell = `
-                        <td>
-                            <select onchange="updateStatus(${appt.id}, this.value)">
-                                <option value="pending" ${appt.status === 'pending' ? 'selected' : ''}>Pending</option>
-                                <option value="confirmed" ${appt.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
-                                <option value="completed" ${appt.status === 'completed' ? 'selected' : ''}>Completed</option>
-                                <option value="cancelled" ${appt.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
-                            </select>
-                        </td>
-                    `;
-                }
+    <!-- ===== FOOTER ===== -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="footer-brand-wrap">
+                    <img src="./images/IMG-20261011-WA0049.jpg" alt="Everest Dental Logo">
+                    <p class="footer-brand" style="margin: 0;">Everest Dental Service Center</p>
+                </div>
+                <p>Simple, gentle dental care for the whole family.</p>
+            </div>
+            <div>
+                <p class="footer-title">Pages</p>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About us</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="contact.html">Contact us</a></li>
+                </ul>
+            </div>
+            <div>
+                <p class="footer-title">Visit us</p>
+                <p>Railway Road, Amar Chowk, Birgunj-02, Parsa</p>
+                <p>+977-51-527343</p>
+                <p>sophiabhandari118@gmail.com</p>
+            </div>
+        </div>
+        <p class="footer-bottom container">&copy; 2026 Everest Dental Service Center Pvt Ltd.</p>
+    </footer>
 
-                tr.innerHTML = `
-                    ${patientCell}
-                    <td>${appt.date} <br> <small>${appt.time}</small></td>
-                    <td>${appt.service}</td>
-                    <td><span class="status-badge ${statusClass}">${appt.status}</span></td>
-                    ${actionCell}
-                `;
-                tableBody.appendChild(tr);
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const token = localStorage.getItem('authToken');
+        const userName = localStorage.getItem('userName');
+        const userRole = localStorage.getItem('userRole');
+
+        // 1. Verify Login
+        if (!token || !userName) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // 2. Display User Info
+        document.getElementById('userNameDisplay').textContent = userName;
+        document.getElementById('userRoleDisplay').textContent = userRole;
+
+        // 3. Adjust UI for Doctor
+        if (userRole === 'doctor') {
+            document.getElementById('patientHeader').style.display = 'table-cell';
+            document.getElementById('actionHeader').style.display = 'table-cell';
+            document.getElementById('tableTitle').textContent = 'All Patient Appointments';
+        }
+
+        // 4. Fetch Appointments from Vercel API
+        try {
+            const response = await fetch('/api/appointments.php?action=list', {
+                method: 'GET',
+                headers: { 'X-Auth-Token': token }
             });
-        } else {
-            const colspan = userRole === 'doctor' ? 5 : 3;
-            tableBody.innerHTML = `<tr><td colspan="${colspan}" class="empty-msg">No appointments found.</td></tr>`;
+            
+            const result = await response.json();
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            if (result.status === 'success' && result.appointments.length > 0) {
+                result.appointments.forEach(appt => {
+                    const tr = document.createElement('tr');
+                    
+                    // Build Patient Cell (Doctor only)
+                    let patientCell = '';
+                    if (userRole === 'doctor') {
+                        patientCell = `
+                            <td class="patient-block">
+                                <strong>${appt.name}</strong>
+                                <span><i class="fas fa-phone-alt"></i> ${appt.phone}</span>
+                                <span><i class="fas fa-envelope"></i> ${appt.email}</span>
+                            </td>
+                        `;
+                    }
+
+                    const statusClass = `status-${appt.status.toLowerCase()}`;
+                    
+                    // Build Action Cell (Doctor only)
+                    let actionCell = '';
+                    if (userRole === 'doctor') {
+                        actionCell = `
+                            <td>
+                                <select onchange="updateStatus(${appt.id}, this.value)">
+                                    <option value="pending" ${appt.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="confirmed" ${appt.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                    <option value="completed" ${appt.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                    <option value="cancelled" ${appt.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                </select>
+                            </td>
+                        `;
+                    }
+
+                    tr.innerHTML = `
+                        ${patientCell}
+                        <td>
+                            <strong>${appt.date}</strong><br>
+                            <span style="color: #666; font-size: 0.85rem;">${appt.time}</span>
+                        </td>
+                        <td>
+                            <strong>${appt.service}</strong><br>
+                            <span style="color: #666; font-size: 0.85rem; font-style: italic;">"${appt.message || 'No notes'}"</span>
+                        </td>
+                        <td><span class="status-badge ${statusClass}">${appt.status}</span></td>
+                        <td>
+                            <button class="btn-download" onclick="downloadSlip(${JSON.stringify(appt).replace(/"/g, '&quot;')})">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                        </td>
+                        ${actionCell}
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } else {
+                const colspan = userRole === 'doctor' ? 6 : 4;
+                tableBody.innerHTML = `<tr><td colspan="${colspan}" class="empty-msg">No appointments found.</td></tr>`;
+            }
+
+        } catch (error) {
+            console.error("Error fetching appointments:", error);
+            document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" style="color:red; text-align:center; padding: 2rem;">Failed to load appointments.</td></tr>`;
         }
+    });
 
-    } catch (error) {
-        console.error("Error fetching appointments:", error);
-        document.getElementById('tableBody').innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Failed to load appointments.</td></tr>`;
+    // 5. Doctor Status Update Function
+    async function updateStatus(id, newStatus) {
+        const token = localStorage.getItem('authToken');
+        try {
+            const response = await fetch('/api/appointments.php?action=update_status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Auth-Token': token
+                },
+                body: JSON.stringify({ id: id, status: newStatus })
+            });
+            
+            const result = await response.json();
+            if (result.status === 'success') {
+                alert('Status updated to ' + newStatus);
+            } else {
+                alert('Failed to update status.');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Network error updating status.');
+        }
     }
-});
 
-// 5. Doctor Status Update Function
-async function updateStatus(id, newStatus) {
-    const token = localStorage.getItem('authToken');
-    try {
-        const response = await fetch('/api/appointments.php?action=update_status', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({ id: id, status: newStatus })
-        });
+    // 6. Download Slip Function (HTML Canvas to PNG)
+    function downloadSlip(appt) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 400;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Header Border
+        ctx.fillStyle = '#0b4d5c';
+        ctx.fillRect(0, 0, canvas.width, 80);
+
+        // Header Text
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px Arial';
+        ctx.fillText('Everest Dental', 30, 40);
+        ctx.font = '14px Arial';
+        ctx.fillText('Appointment Receipt', 30, 60);
+
+        // Body Text
+        ctx.fillStyle = '#333333';
+        ctx.font = '16px Arial';
         
-        const result = await response.json();
-        if (result.status === 'success') {
-            alert('Status updated to ' + newStatus);
-        } else {
-            alert('Failed to update status.');
-        }
-    } catch (error) {
-        console.error(error);
-        alert('Network error updating status.');
-    }
-}
+        const startX = 40;
+        let startY = 120;
+        const lineGap = 30;
 
-function logout() {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userRole');
-    window.location.href = 'index.html';
-}
-</script>
+        ctx.fillText(`Receipt No: #${appt.id}`, startX, startY);
+        startY += lineGap;
+        ctx.fillText(`Name: ${appt.name}`, startX, startY);
+        startY += lineGap;
+        ctx.fillText(`Phone: ${appt.phone}`, startX, startY);
+        startY += lineGap;
+        ctx.fillText(`Service: ${appt.service}`, startX, startY);
+        startY += lineGap;
+        ctx.fillText(`Date: ${appt.date} at ${appt.time}`, startX, startY);
+        startY += lineGap;
+        
+        // Status Badge
+        ctx.fillStyle = appt.status === 'confirmed' ? '#00b894' : '#d63031';
+        ctx.fillText(`Status: ${appt.status.toUpperCase()}`, startX, startY);
+
+        // Footer
+        ctx.fillStyle = '#666666';
+        ctx.font = '12px Arial';
+        ctx.fillText('Please bring this receipt to your appointment.', startX, 360);
+
+        // Download the image
+        const link = document.createElement('a');
+        link.download = `Appointment_Slip_${appt.id}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+
+    function logout() {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userRole');
+        window.location.href = 'index.html';
+    }
+    </script>
 </body>
 </html>
