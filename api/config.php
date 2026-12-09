@@ -12,13 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-
 // 3. Database Connection (TiDB Cloud)
-$host = 'gateway01.ap-southeast-1.prod.aws.tidbcloud.com'; // Replace with your TiDB Host
-$port = '4000';                                           // Replace with your TiDB Port
-$dbname = 'daantseva_db';                                 // Replace with your DB name
-$username = '2CPku6SX5xn3z2h.root';                         // Replace with your TiDB User
-$password = 'S6AY3eQsWEtLK44h';                         // Replace with your TiDB Password
+$host = 'gateway01.us-west-2.prod.aws.tidbcloud.com'; // From your screenshot
+$port = '4000';
+$dbname = 'daantseva_db';
+$username = '2CPku6SX5xn3z2h.root'; // Notice we might need the cluster ID here
+$password = 'S6AY3eQsWEtLK44h'; // Make sure this is correct
 
 // TiDB Connection String
 $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
@@ -34,9 +33,7 @@ $options = [
 try {
     $pdo = new PDO($dsn, $username, $password, $options);
 } catch (PDOException $e) {
-    // If connection fails, log it and return JSON error
     error_log("TiDB Connection Error: " . $e->getMessage());
     http_response_code(500);
     die(json_encode(["status" => "error", "message" => "Database connection failed."]));
 }
-?>
