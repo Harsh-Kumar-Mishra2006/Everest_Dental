@@ -150,19 +150,23 @@
 
     <!-- ===== NAVBAR ===== -->
     <header class="site-header">
-        <nav class="navbar">
-            <a href="index.html" class="brand">
-                <img src="./images/IMG-20261011-WA0049.jpg" alt="Logo" class="brand-icon">
-                <span>Everest Dental</span>
-            </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About us</a></li>
-                <li><a href="services.html">Services</a></li>
-                <li><a href="contact.html">Contact us</a></li>
-                <li><a href="#" onclick="logout()" style="color: #e74c3c; font-weight: bold;">Logout</a></li>
-            </ul>
-        </nav>
+        <nav class="navbar" aria-label="Main">
+      <a href="index.html" class="brand" aria-label="Everest Dental home">
+        <img src="./images/IMG-20261011-WA0049.jpg" alt="Everest Dental Logo" class="brand-icon">
+        <span>Everest Dental Service Center Pvt Ltd</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
+        <i class="fas fa-bars" style="margin-right: 0.4rem;"></i> Menu
+      </button>
+      <ul class="nav-links" id="navLinks">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="about.html">About us</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="contact.html">Contact us</a></li>
+    <!-- The auth-check.js will automatically inject Login or Profile/Logout here -->
+    <li><a href="#appointment" class="btn btn-small">Book appointment</a></li>
+</ul>
+    </nav>
     </header>
 
     <!-- ===== DASHBOARD CONTENT ===== -->
